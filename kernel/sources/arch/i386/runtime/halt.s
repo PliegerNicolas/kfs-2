@@ -7,28 +7,52 @@
 # Documentation:
 #   - https://wiki.osdev.org/Bare_Bones
 
-    .intel_syntax noprefix                                  # Use Intel syntax.
-    .code32                                                 # Encode instructions for 32-bit protected mode.
+###############################################################################
+# #                              CONFIGURATION                              # #
+###############################################################################
 
-# Includes
-    .include "arch/i386/asm.inc"
+.intel_syntax noprefix                                      # Use Intel syntax.
+.code32                                                     # Encode instru ctions for 32-bit protected mode.
+
+###############################################################################
+# #                                 INCLUDES                                # #
+###############################################################################
+
+.include "arch/i386/asm.inc"
+
+###############################################################################
+# #                                 IMPORTS                                 # #
+###############################################################################
+
+###############################################################################
+# #                                CONSTANTS                                # #
+###############################################################################
+
+###############################################################################
+# #                                  MACROS                                 # #
+###############################################################################
+
+###############################################################################
+# #                                 SECTIONS                                # #
+###############################################################################
 
 # The program's actual executable code.
-    .section .text
+.section .text
 
-    .balign 16                                              # Align function entry on 16 bytes.
+    .balign BASE_ALIGN                                      # Align function entry on an instruction fetch block.
+    .global kernel_halt                                     # Export the symbol (called from boot.s and C).
 kernel_halt:                                                # void kernel_halt(void) __attribute__ ((noreturn))
     cli                                                     # Disable maskable interrupts so nothing wakes the CPU.
 .Lloop:
     hlt                                                     # Halt the CPU until the next interrupt.
     jmp .Lloop                                              # Jumps to .Lloop if woken, so we never return.
-    DECLARE_AS_FUNCTION kernel_halt
+DECLARE_AS_FUNCTION kernel_halt
 
 # Read-only data (constants, string literals).
-    .section .rodata
+.section .rodata
 
 # Initialized read-write data.
-    .section .data
+.section .data
 
 # Uninitialized read-write data (zeroed at startup).
-    .section .bss
+.section .bss

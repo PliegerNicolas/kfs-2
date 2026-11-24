@@ -45,8 +45,4 @@ void    kernel_init(void) __attribute__((noreturn));
 /* sources/arch/i386/runtime/halt.s */
 void    kernel_halt(void) __attribute__((noreturn));
 
-/* *************************************************************************** */
-/* *                             INLINE FUNCTIONS                            * */
-/* *************************************************************************** */
-
 #endif /* ARCH_I386_RUNTIME_H */
