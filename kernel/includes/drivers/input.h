@@ -43,8 +43,6 @@ enum key_modifier {
     KEY_MOD_CAPS_LOCK = 1 << 3,
 };
 
-/* * ============================== TYPEDEFS =============================== * */
-
 /* * ========================== STRUCTS & UNIONS =========================== * */
 
 /* One key press or release. */
