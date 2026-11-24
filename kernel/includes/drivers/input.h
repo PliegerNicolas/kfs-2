@@ -67,8 +67,4 @@ struct key_event {
 /* Non-blocking: returns true and fills event if a key event is available. */
 bool    keyboard_poll(struct key_event *event);
 
-/* *************************************************************************** */
-/* *                             INLINE FUNCTIONS                            * */
-/* *************************************************************************** */
-
 #endif /* DRIVERS_INPUT_H */

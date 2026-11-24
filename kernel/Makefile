@@ -32,6 +32,7 @@ ARTEFACT_NAME       := $(NAME)
 #* SOURCES (.c, .s, ...) *#
 SOURCES_DIR_PATH    := sources
 SOURCES_FILE_NAMES  := arch/i386/runtime/boot.s \
+					   arch/i386/runtime/cr0.s \
 					   arch/i386/runtime/halt.s \
 					   arch/i386/target_guard.c \
 					   main.c \

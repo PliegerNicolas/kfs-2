@@ -43,8 +43,4 @@
 int printk(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 int vprintk(const char *fmt, va_list ap) __attribute__((format(printf, 1, 0)));
 
-/* *************************************************************************** */
-/* *                             INLINE FUNCTIONS                            * */
-/* *************************************************************************** */
-
 #endif /* KERNEL_PRINTK_H */
