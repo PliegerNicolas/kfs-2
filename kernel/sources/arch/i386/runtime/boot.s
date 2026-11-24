@@ -99,7 +99,7 @@ multiboot_header:
 # The program's actual executable code.
 .section .text
 
-    .balign BASE_ALIGN                                              # Align function entry on an instruction fetch block.
+    .balign BASE_ALIGN                                              # Align function entry.
     .global kernel_init                                             # Export the symbol (entry point expected by the linker script).
 kernel_init:                                                        # void kernel_init(void) __attribute__((noreturn))
     ASSERT_MULTIBOOT_V1 kernel_halt

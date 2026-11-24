@@ -39,7 +39,7 @@
 # The program's actual executable code.
 .section .text
 
-    .balign BASE_ALIGN                                      # Align function entry on an instruction fetch block.
+    .balign BASE_ALIGN                                      # Align function entry.
     .global kernel_halt                                     # Export the symbol (called from boot.s and C).
 kernel_halt:                                                # void kernel_halt(void) __attribute__ ((noreturn))
     cli                                                     # Disable maskable interrupts so nothing wakes the CPU.
