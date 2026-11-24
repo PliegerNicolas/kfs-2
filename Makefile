@@ -3,7 +3,7 @@
 #* *************************************************************************** *#
 
 # Project
-NAME                                 := kfs-1
+NAME                                 := kfs-2
 
 # Docker: Compilation-toolchain
 COMPILATION_TOOLCHAIN_CONTAINER_NAME := $(NAME)-compilation-toolchain
