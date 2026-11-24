@@ -75,8 +75,4 @@ void        vga_cursor_enable(uint8_t start, uint8_t end);
 void        vga_cursor_disable(void);
 void        vga_cursor_move(size_t x, size_t y);
 
-/* *************************************************************************** */
-/* *                             INLINE FUNCTIONS                            * */
-/* *************************************************************************** */
-
 #endif /* DRIVERS_VIDEO_H */
