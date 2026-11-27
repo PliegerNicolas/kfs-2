@@ -32,8 +32,8 @@
 ###############################################################################
 
 .extern kernel_main                                                 # C entry point (sources/main.c).
-.extern kernel_halt                                                 # Final CPU state, never returns (sources/arch/i386/runtime/halt.s).
-.extern setup_cr0                                                   # CR0 assertions and setup (sources/arch/i386/runtime/cr0.s).
+.extern kernel_halt                                                 # Final CPU state, never returns (sources/arch/i386/runtime/halt_kernel.c).
+.extern cr0_init                                                    # CR0 assertions and setup (sources/arch/i386/runtime/control_register.c).
 
 ###############################################################################
 # #                                CONSTANTS                                # #
@@ -102,12 +102,11 @@ multiboot_header:
     .balign BASE_ALIGN                                              # Align function entry.
     .global kernel_init                                             # Export the symbol (entry point expected by the linker script).
 kernel_init:                                                        # void kernel_init(void) __attribute__((noreturn))
-    ASSERT_MULTIBOOT_V1 kernel_halt
     mov esp, offset stack_top                                       # Point esp to the top of our stack (it grows downward).
     xor ebp, ebp                                                    # Set ebp to 0 to indicate no previous stack-frame.
-    push eax
-    call setup_cr0                                                  # Assert and set CR0.
-    pop eax
+    cld                                                             # Clear DF: the ABI requires it on function entry, Multiboot leaves it undefined.
+    ASSERT_MULTIBOOT_V1 kernel_halt                                 # eax still holds the bootloader's magic (untouched above).
+    call cr0_init                                                   # Assert and set CR0.
     call kernel_main                                                # Hand control over to the C kernel.
     call kernel_halt                                                # If kernel_main ever returns, halt the CPU for good.
 DECLARE_AS_FUNCTION kernel_init

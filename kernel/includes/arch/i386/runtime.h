@@ -16,6 +16,8 @@
 /* Project headers */
 
 /* Freestanding headers */
+# include <stdint.h>
+# include <stdbool.h>
 
 /* *************************************************************************** */
 /* *                              PROJECT MACROS                             * */
@@ -38,9 +40,12 @@
 /* *************************************************************************** */
 
 /* sources/arch/i386/runtime/boot.s */
-void    kernel_init(void) __attribute__((noreturn));
+[[noreturn]] void   kernel_init(void);
 
-/* sources/arch/i386/runtime/halt.s */
-void    kernel_halt(void) __attribute__((noreturn));
+/* sources/arch/i386/runtime/halt_kernel.c */
+[[noreturn]] void   kernel_halt(void);
+
+/* sources/arch/i386/runtime/control_register.c */
+void                cr0_init(void);
 
 #endif /* ARCH_I386_RUNTIME_H */
