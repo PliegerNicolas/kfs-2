@@ -1,7 +1,7 @@
 # Build
-/kfs-1
-/kfs-1.*
+/kfs-2
+/kfs-2.*
 /objects/
-/iso/boot/kfs-1.bin
+/iso/boot/kfs-2.bin
 *.o
 *.d
