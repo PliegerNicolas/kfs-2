@@ -31,10 +31,10 @@ ARTEFACT_NAME       := $(NAME)
 
 #* SOURCES (.c, .s, ...) *#
 SOURCES_DIR_PATH    := sources
-SOURCES_FILE_NAMES  := arch/i386/runtime/boot.s \
-					   arch/i386/runtime/cr0.s \
-					   arch/i386/runtime/halt.s \
-					   arch/i386/target_guard.c \
+SOURCES_FILE_NAMES  := arch/i386/target_guard.c \
+					   arch/i386/runtime/boot_kernel.s \
+					   arch/i386/runtime/cr0.c \
+					   arch/i386/runtime/halt_kernel.c \
 					   main.c \
 					   kernel/printk.c \
 					   drivers/video/vga.c \
