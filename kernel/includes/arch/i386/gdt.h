@@ -82,14 +82,16 @@ struct seg_desc_s {
 _Static_assert(sizeof(struct seg_desc_s) == 8, "A Segment Descriptor must be 8 bytes.");
 
 /* *************************************************************************** */
-/* *                        GLOBAL VARIABLES (EXTERN)                        * */
+/* *                             GLOBAL VARIABLES                            * */
 /* *************************************************************************** */
 
-/** @brief The Global Descriptor Table. Its address (0x800) is defined in kernel.ld. */
+/** @brief Defined in `kernel.ld`. */
 extern struct seg_desc_s    gdt[];
 
 /* *************************************************************************** */
 /* *                                PROTOTYPES                               * */
 /* *************************************************************************** */
+
+void    gdt_init(void);
 
 #endif /* ARCH_I386_GDT_H */
