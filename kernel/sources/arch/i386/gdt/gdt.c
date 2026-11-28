@@ -14,52 +14,50 @@
 
 /* * =============================== STATIC ================================ * */
 
-/** @note https://wiki.osdev.org/GDT_Tutorial */
-static const struct seg_desc_s  gdt_template[] = {
-    /* 0. Null descriptor */
-    {
+/**
+ * @note Protected Mode + Flat Model: The base is systematically 0x0.
+ * GRUB's multiboot uses a Protected Mode + Flat Model also.
+ * 
+ * @note https://wiki.osdev.org/GDT_Tutorial
+*/
+static const struct seg_desc_s  gdt_template[GDT_INDEX_COUNT] = {
+    [GDT_INDEX_NULL] = {
         SEG_DESC_BASE(0x00000000),
         SEG_DESC_LIMIT(0x00000),
         .attributes = 0,
         .flags      = 0,
     },
-    /* 1. Kernel Mode Code Segment */
-    {
+    [GDT_INDEX_KERNEL_CODE] = {
         SEG_DESC_BASE(0x00000000),
         SEG_DESC_LIMIT(0xFFFFF),
         .attributes = SEG_ATTR_P | SEG_ATTR_DPL0 | SEG_ATTR_S | SEG_ATTR_E | SEG_ATTR_RW,
         .flags      = SEG_FLAG_G | SEG_FLAG_DB,
     },
-    /* 2. Kernel Mode Data Segment */
-    {
+    [GDT_INDEX_KERNEL_DATA] = {
         SEG_DESC_BASE(0x00000000),
         SEG_DESC_LIMIT(0xFFFFF),
         .attributes = SEG_ATTR_P | SEG_ATTR_DPL0 | SEG_ATTR_S | SEG_ATTR_RW,
         .flags      = SEG_FLAG_G | SEG_FLAG_DB,
     },
-    /* 3. Kernel Mode Stack Segment */
-    {
+    [GDT_INDEX_KERNEL_STACK] = {
         SEG_DESC_BASE(0x00000000),
         SEG_DESC_LIMIT(0xFFFFF),
         .attributes = SEG_ATTR_P | SEG_ATTR_DPL0 | SEG_ATTR_S | SEG_ATTR_RW,
         .flags      = SEG_FLAG_G | SEG_FLAG_DB,
     },
-    /* 4. User Mode Code Segment */
-    {
+    [GDT_INDEX_USER_CODE] = {
         SEG_DESC_BASE(0x00000000),
         SEG_DESC_LIMIT(0xFFFFF),
         .attributes = SEG_ATTR_P | SEG_ATTR_DPL3 | SEG_ATTR_S | SEG_ATTR_E | SEG_ATTR_RW,
         .flags      = SEG_FLAG_G | SEG_FLAG_DB,
     },
-    /* 5. User Mode Data Segment */
-    {
+    [GDT_INDEX_USER_DATA] = {
         SEG_DESC_BASE(0x00000000),
         SEG_DESC_LIMIT(0xFFFFF),
         .attributes = SEG_ATTR_P | SEG_ATTR_DPL3 | SEG_ATTR_S | SEG_ATTR_RW,
         .flags      = SEG_FLAG_G | SEG_FLAG_DB,
     },
-    /* 6. User Mode Stack Segment */
-    {
+    [GDT_INDEX_USER_STACK] = {
         SEG_DESC_BASE(0x00000000),
         SEG_DESC_LIMIT(0xFFFFF),
         .attributes = SEG_ATTR_P | SEG_ATTR_DPL3 | SEG_ATTR_S | SEG_ATTR_RW,
@@ -71,11 +69,17 @@ static const struct seg_desc_s  gdt_template[] = {
 /* *                                FUNCTIONS                                * */
 /* *************************************************************************** */
 
-/* * =============================== STATIC ================================ * */
-
 /* * =============================== EXTERN ================================ * */
 
 void    gdt_init(void)
 {
+    struct gdtr_s   gdtr;
+
     memcpy(gdt, gdt_template, sizeof(gdt_template));
+
+    gdtr.base = (uint32_t)gdt;
+    gdtr.limit = sizeof(gdt_template) - 1;
+
+    gdtr_load(&gdtr);
+    gdtsr_load();
 }

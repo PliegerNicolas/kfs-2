@@ -37,6 +37,21 @@
 
 /* * ================================ ENUMS ================================ * */
 
+/** @brief Ordered index of the GDT table. @note Used as source of truth. */
+enum gdt_index_e {
+    GDT_INDEX_NULL,
+    GDT_INDEX_KERNEL_CODE,
+    GDT_INDEX_KERNEL_DATA,
+    GDT_INDEX_KERNEL_STACK,
+    GDT_INDEX_USER_CODE,
+    GDT_INDEX_USER_DATA,
+    GDT_INDEX_USER_STACK,
+
+    GDT_INDEX_COUNT,
+};
+
+
+
 /** @brief Bits of the Segment Descriptor's attributes byte (OSDev's "access byte"). */
 enum seg_desc_attr_e {
     SEG_ATTR_A      = 1u << 0,  /* Accessed: set by the CPU. Marks the segment as loaded at least once since cleared. */
@@ -50,13 +65,27 @@ enum seg_desc_attr_e {
     SEG_ATTR_DPL3   = 3u << 5,  /* Descriptor Privilege Level 3: marks as accessible from user mode. */
     SEG_ATTR_P      = 1u << 7,  /* Present: marks as valid. Loading it otherwise raises an exception. */
 };
-
 /** @brief Bits of the Segment Descriptor's flags nibble. */
 enum seg_desc_flag_e {
     SEG_FLAG_AVL    = 1u << 0,  /* Available: flag ignored by the CPU. Free for the kernel to use and interpret. */
     SEG_FLAG_L      = 1u << 1,  /* Long mode: marks as a 64-bit code segment (only considered in long mode). */
     SEG_FLAG_DB     = 1u << 2,  /* Default/Big: marks as a 32-bit segment instead of a 16-bit one. Raises an exception if set along with L in long mode. */
     SEG_FLAG_G      = 1u << 3,  /* Granularity: marks the limit unit as 4 KiB pages instead of bytes. */
+};
+
+
+
+/** @brief Segment Selector's Table Indicator (bit 2). */
+enum seg_sel_ti_e {
+    SEG_SEL_TI_GDT  = 0,    /* Table Indicator: selects a descriptor from the GDT. */
+    SEG_SEL_TI_LDT  = 1,    /* Table Indicator: selects a descriptor from the LDT. */
+};
+/** @brief Segment Selector's Requested Privilege Level (bits 0-1). */
+enum seg_sel_rpl_e {
+    SEG_SEL_RPL0    = 0,    /* Requested Privilege Level 0: kernel. */
+    SEG_SEL_RPL1    = 1,    /* Requested Privilege Level 1: unused by most kernels. */
+    SEG_SEL_RPL2    = 2,    /* Requested Privilege Level 2: unused by most kernels. */
+    SEG_SEL_RPL3    = 3,    /* Requested Privilege Level 3: user. */
 };
 
 /* * ========================== STRUCTS & UNIONS =========================== * */
@@ -92,6 +121,13 @@ extern struct seg_desc_s    gdt[];
 /* *                                PROTOTYPES                               * */
 /* *************************************************************************** */
 
+/* sources/arch/i386/gdt/gdt.c */
 void    gdt_init(void);
+
+/* sources/arch/i386/gdt/gdt_register.c */
+void    gdtr_load(const struct gdtr_s *gdtr);
+
+/* sources/arch/i386/gdt/gdt_segment_registers.c */
+void    gdtsr_load(void);
 
 #endif /* ARCH_I386_GDT_H */

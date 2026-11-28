@@ -90,7 +90,7 @@ make purge  # fclean, and also deletes the Docker images (next build starts from
 Test the ISO in QEMU with KVM acceleration:
 
 ```sh
-qemu-system-i386 -enable-kvm -cdrom iso/kfs-1.iso
+qemu-system-i386 -enable-kvm -cdrom iso/kfs-*.iso
 ```
 
 If KVM is not available on the host, drop `-enable-kvm` and QEMU will fall back to software emulation (slower, but works anywhere).

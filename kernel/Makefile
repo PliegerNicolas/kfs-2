@@ -35,6 +35,9 @@ SOURCES_FILE_NAMES  := arch/i386/target_guard.c \
 					   arch/i386/runtime/boot_kernel.s \
 					   arch/i386/runtime/cr0.c \
 					   arch/i386/runtime/halt_kernel.c \
+					   arch/i386/gdt/gdt.c \
+					   arch/i386/gdt/gdt_register.c \
+					   arch/i386/gdt/gdt_segment_registers.c \
 					   main.c \
 					   kernel/printk.c \
 					   drivers/video/vga.c \
@@ -46,8 +49,6 @@ SOURCES_FILE_NAMES  := arch/i386/target_guard.c \
 					   lib/memset.c \
 					   lib/strlen.c \
 					   lib/strnlen.c
-
-
 
 define sources.files_in_directory
     $(foreach file,$(2),$(if $(filter $(1),$(dir $(file))),$(file)))

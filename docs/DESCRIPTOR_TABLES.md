@@ -100,7 +100,7 @@ mov     SREG, ax          # Copy it into the intended Segment Register (ds, es, 
 We must write `CS` and `EIP` at the same time, in one instruction, to avoid fetching the next instruction from a half-updated address.  
 A far `jmp` was originally meant to reach code in another segment, which requires changing `CS` and `EIP` together, in a single instruction. That is exactly what we need here.
 ```asm
-jmp     SELECTOR:OFFSET   # Load SELECTOR into CS and OFFSET into EIP.
+ljmp    SELECTOR:OFFSET   # Load SELECTOR into CS and OFFSET into EIP.
                           # OFFSET must be defined relative to the base of the segment SELECTOR points to.
 
                           # Per the Multiboot spec, GRUB's code segment has a base of 0.
