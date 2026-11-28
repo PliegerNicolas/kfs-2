@@ -102,9 +102,10 @@ multiboot_header:
     .balign BASE_ALIGN                                              # Align function entry.
     .global kernel_init                                             # Export the symbol (entry point expected by the linker script).
 kernel_init:                                                        # void kernel_init(void) __attribute__((noreturn))
+    cli                                                             # Disable interrupts. Multiboot should guarantee it.
+    cld                                                             # Clear Direction Flag: the ABI requires it on function entry, Multiboot leaves it undefined.
     mov esp, offset stack_top                                       # Point esp to the top of our stack (it grows downward).
     xor ebp, ebp                                                    # Set ebp to 0 to indicate no previous stack-frame.
-    cld                                                             # Clear DF: the ABI requires it on function entry, Multiboot leaves it undefined.
     ASSERT_MULTIBOOT_V1 kernel_halt                                 # eax still holds the bootloader's magic (untouched above).
     call cr0_init                                                   # Assert and set CR0.
     call kernel_main                                                # Hand control over to the C kernel.

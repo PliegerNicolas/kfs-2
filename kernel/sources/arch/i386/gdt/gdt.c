@@ -69,17 +69,23 @@ static const struct seg_desc_s  gdt_template[GDT_INDEX_COUNT] = {
 /* *                                FUNCTIONS                                * */
 /* *************************************************************************** */
 
+/* * =============================== STATIC ================================ * */
+
+static void clear_interrupt_flag(void)
+{
+    __asm__ volatile ("cli");
+}
+
 /* * =============================== EXTERN ================================ * */
 
 void    gdt_init(void)
 {
     struct gdtr_s   gdtr;
 
+    clear_interrupt_flag();
     memcpy(gdt, gdt_template, sizeof(gdt_template));
-
     gdtr.base = (uint32_t)gdt;
     gdtr.limit = sizeof(gdt_template) - 1;
-
     gdtr_load(&gdtr);
     gdtsr_load();
 }
