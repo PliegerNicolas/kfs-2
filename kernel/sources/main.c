@@ -4,31 +4,12 @@
 
 /* Project headers */
 #include "kfs.h"
+#include "arch/i386/gdt.h"
 #include "kernel/printk.h"
 #include "drivers/tty.h"
 #include "drivers/input.h"
 
 /* Freestanding headers */
-
-/* *************************************************************************** */
-/* *                                CONSTANTS                                * */
-/* *************************************************************************** */
-
-/* * =============================== STATIC ================================ * */
-
-/* One text color per screen, to tell them apart. */
-static const enum vga_color g_screen_colors[TTY_SCREEN_COUNT] = {
-    VGA_COLOR_LIGHT_GREY,
-    VGA_COLOR_LIGHT_GREEN,
-    VGA_COLOR_LIGHT_CYAN,
-    VGA_COLOR_LIGHT_MAGENTA,
-};
-
-/* *************************************************************************** */
-/* *                             GLOBAL VARIABLES                            * */
-/* *************************************************************************** */
-
-/* * =============================== STATIC ================================ * */
 
 /* *************************************************************************** */
 /* *                                FUNCTIONS                                * */
@@ -56,44 +37,34 @@ static void new_page(const char *title)
     tty_set_fg(VGA_COLOR_LIGHT_GREY);
 }
 
+static void display_welcome_page(void) {
+    new_page("Welcome");
+    printk("         _                  _         _\n");
+    printk("        /\\_\\               /\\ \\      / /\\\n");
+    printk("       / / /  _           /  \\ \\    / /  \\\n");
+    printk("      / / /  /\\_\\        / /\\ \\ \\  / / /\\ \\__\n");
+    printk("     / / /__/ / /       / / /\\ \\_\\/ / /\\ \\___\\\n");
+    printk("    / /\\_____/ /       / /_/_ \\/_/\\ \\ \\ \\/___/\n");
+    printk("   / /\\_______/       / /____/\\    \\ \\ \\\n");
+    printk("  / / /\\ \\ \\         / /\\____\\/_    \\ \\ \\\n");
+    printk(" / / /  \\ \\ \\   _   / / /_    /_/\\__/ / /_\n");
+    printk("/ / /    \\ \\ \\ /\\_\\/ / //\\_\\  \\ \\/___/ //\\_\\\n");
+    printk("\\/_/      \\_\\_\\\\/_/\\/_/ \\/_/   \\_____\\/ \\/_/\n");
+    printk("\n");
+}
+
+
 /* * =============================== EXTERN ================================ * */
 
 void    kernel_main(void)
 {
     struct key_event    event;
 
-    /* Page 1: the mandatory part. */
+    gdt_init();
     tty_init();
-    printk("42");
-    wait_key();
 
-    /* Page 2: colors. */
-    new_page("Colors");
-    for (int i = 1; i < 16; i++) {
-        tty_set_fg((enum vga_color)i);
-        printk("42 ");
-    }
-    tty_set_fg(VGA_COLOR_LIGHT_GREY);
+    display_welcome_page();
     wait_key();
-
-    /* Page 3: printk. */
-    new_page("printk");
-    printk("char    : %c\n", 'A');
-    printk("string  : %s\n", "hello");
-    printk("int     : %d\n", -42);
-    printk("hex     : %x\n", 0xdeadbeefu);
-    printk("pointer : %p\n", (void *)0xB8000);
-    wait_key();
-
-    /* Page 4: keyboard, cursor, scroll and multiple screens. */
-    for (size_t i = 1; i < TTY_SCREEN_COUNT; i++) {
-        tty_switch_screen(i);
-        tty_set_fg(g_screen_colors[i]);
-        printk("Screen %u\n\n> ", (unsigned int)(i + 1));
-    }
-    tty_switch_screen(0);
-    new_page("Keyboard - F1 to F4: switch screen, Enter: scroll");
-    printk("> ");
 
     for (;;) {
         if (!keyboard_poll(&event) || !event.pressed)

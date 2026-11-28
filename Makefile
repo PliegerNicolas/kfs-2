@@ -33,8 +33,6 @@ ISO_TOOLCHAIN_RUNNER    := $(call iso_toolchain.run,iso)
 #* *                                  RULES                                  * *#
 #* *************************************************************************** *#
 
-# Must be explicited as 'all' is not the first rule to appear.
-# include docker/**/*.mk includes other rules.
 .DEFAULT_GOAL := all
 
 .PHONY: all

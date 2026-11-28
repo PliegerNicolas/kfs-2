@@ -73,9 +73,21 @@ static const struct seg_desc_s  gdt_template[] = {
 
 /* * =============================== STATIC ================================ * */
 
+static inline void  gdt_load(const struct gdtr_s *gdtr)
+{
+    __asm__ volatile ("lgdt %0" : : "m"(*gdtr) : "memory");
+}
+
 /* * =============================== EXTERN ================================ * */
 
 void    gdt_init(void)
 {
+    struct gdtr_s   gdtr;
+
     memcpy(gdt, gdt_template, sizeof(gdt_template));
+
+    gdtr.base = (uint32_t)gdt;
+    gdtr.limit = sizeof(gdt_template) - 1;
+
+    gdt_load(&gdtr);
 }
