@@ -40,6 +40,20 @@ SOURCES_FILE_NAMES  := arch/i386/target_guard.c \
 					   arch/i386/gdt/gdt_segment_registers.c \
 					   main.c \
 					   kernel/printk.c \
+					   kernel/shell/run.c \
+					   kernel/shell/readline.c \
+					   kernel/shell/parseline.c \
+					   kernel/shell/exec.c \
+					   kernel/shell/prompt.c \
+					   kernel/shell/color.c \
+					   kernel/shell/error.c \
+					   kernel/shell/builtin/help.c \
+					   kernel/shell/builtin/reboot.c \
+					   kernel/shell/builtin/halt.c \
+					   kernel/shell/builtin/clear.c \
+					   kernel/shell/builtin/echo.c \
+					   kernel/shell/builtin/gdt.c \
+					   kernel/shell/builtin/stack.c \
 					   drivers/video/vga.c \
 					   drivers/input/keyboard.c \
 					   drivers/tty/tty.c \
@@ -47,6 +61,8 @@ SOURCES_FILE_NAMES  := arch/i386/target_guard.c \
 					   lib/memcpy.c \
 					   lib/memmove.c \
 					   lib/memset.c \
+					   lib/strcmp.c \
+					   lib/strncmp.c \
 					   lib/strlen.c \
 					   lib/strnlen.c
 
