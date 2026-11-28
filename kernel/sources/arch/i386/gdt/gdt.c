@@ -89,3 +89,7 @@ void    gdt_init(void)
     gdtr_load(&gdtr);
     gdtsr_load();
 }
+
+// TODO: secure, explain or justify why nothing breaks when we change the GDT.
+// It matches GRUB's GDT behaviour so it magically matches but it is stated and ensured nowhere.
+// We cannot just skim over this concept.
