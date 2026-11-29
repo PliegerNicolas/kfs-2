@@ -13,7 +13,12 @@
 
 /* * =============================== EXTERN ================================ * */
 
-void    gdtr_load(const struct gdtr_s *gdtr)
+void    gdtr_write(const struct gdtr_s *gdtr)
 {
     __asm__ volatile ("lgdt %0" : : "m"(*gdtr) : "memory");
+}
+
+void    gdtr_read(struct gdtr_s *gdtr)
+{
+    __asm__ volatile ("sgdt %0" : "=m"(*gdtr));
 }

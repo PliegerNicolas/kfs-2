@@ -1,18 +1,9 @@
-/**
- * Our Kernel's exit-point:
- * - Puts the CPU in its final state once the kernel has nothing left to do.
- * - Must be callable from the boot code and from C.
- * - Must never return. Only dictate a predictable final state for the CPU.
- *
- * Documentation:
- * - https://wiki.osdev.org/Bare_Bones
-*/
-
 /* *************************************************************************** */
 /* *                                 INCLUDES                                * */
 /* *************************************************************************** */
 
 /* Project headers */
+#include "kernel/shell.h"
 
 /* Freestanding headers */
 
@@ -20,13 +11,15 @@
 /* *                                FUNCTIONS                                * */
 /* *************************************************************************** */
 
-/* * =============================== STATIC ================================ * */
-
 /* * =============================== EXTERN ================================ * */
 
-[[noreturn]] void   kernel_halt(void)
+void    shell_error(const char *fmt, ...)
 {
-    __asm__ volatile ("cli");
-    while(42)
-        __asm__ volatile ("hlt");
+    va_list ap;
+
+    shell_colorize(SHELL_COLOR_ERROR);
+    va_start(ap, fmt);
+    vprintk(fmt, ap);
+    va_end(ap);
+    shell_colorize(SHELL_COLOR_TEXT);
 }
