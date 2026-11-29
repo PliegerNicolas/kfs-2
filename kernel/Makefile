@@ -70,8 +70,7 @@ SOURCES_FILE_NAMES  := arch/i386/target_guard.c \
 					   lib/strcmp.c \
 					   lib/strncmp.c \
 					   lib/strlen.c \
-					   lib/strnlen.c \
-					   lib/isspace.c
+					   lib/strnlen.c
 
 define sources.files_in_directory
     $(foreach file,$(2),$(if $(filter $(1),$(dir $(file))),$(file)))
