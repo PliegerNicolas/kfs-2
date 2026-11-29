@@ -20,6 +20,11 @@ static const struct shell_builtin_s shell_builtins[] = {
         shell_builtin_help,
     },
     {
+        "shutdown",
+        "Power off the machine",
+        shell_builtin_shutdown,
+    },
+    {
         "reboot",
         "Restart the machine",
         shell_builtin_reboot,

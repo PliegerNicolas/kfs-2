@@ -46,4 +46,7 @@ void    kernel_halt(void) __attribute__((noreturn));
 /* sources/arch/i386/lifecycle/reboot.c */
 void    kernel_reboot(void) __attribute__((noreturn));
 
+/* sources/arch/i386/lifecycle/shutdown.c */
+// void    kernel_shutdown (void) __attribute__((noreturn));
+
 #endif /* ARCH_I386_LIFECYCLE_H */
