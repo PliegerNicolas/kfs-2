@@ -126,7 +126,6 @@ void    gdt_init(void);
 
 /* sources/arch/i386/gdt/gdt_register.c */
 void    gdtr_load(const struct gdtr_s *gdtr);
-void    gdtr_store(struct gdtr_s *gdtr);
 
 /* sources/arch/i386/gdt/gdt_segment_registers.c */
 void    gdtsr_load(void);
