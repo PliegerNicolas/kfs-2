@@ -74,21 +74,23 @@ struct shell_session_s {
 /* *                                PROTOTYPES                               * */
 /* *************************************************************************** */
 
-void                shell_colorize(enum shell_color_e color);
-void                shell_error(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
-void                shell_prompt(struct shell_session_s *session);
-bool                shell_readline(struct shell_session_s *session);
-int                 shell_parseline(char *line, char **tokens, int max_tokens);
-void                shell_exec(int argc, char **argv);
-void                shell_run(void);
+void                            shell_colorize(enum shell_color_e color);
+void                            shell_error(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+void                            shell_prompt(struct shell_session_s *session);
+bool                            shell_readline(struct shell_session_s *session);
+int                             shell_parseline(char *line, char **tokens, int max_tokens);
+void                            shell_exec(int argc, char **argv);
+void                            shell_run(void);
 
-shell_builtin_fn    shell_builtin_help;
-shell_builtin_fn    shell_builtin_clear;
-shell_builtin_fn    shell_builtin_reboot;
-shell_builtin_fn    shell_builtin_shutdown;
-shell_builtin_fn    shell_builtin_halt;
-shell_builtin_fn    shell_builtin_echo;
-shell_builtin_fn    shell_builtin_gdt;
-shell_builtin_fn    shell_builtin_stack;
+const struct shell_builtin_s    *shell_builtin_find(const char *name);
+const struct shell_builtin_s    *shell_builtin_get(size_t index);
+shell_builtin_fn                shell_builtin_help;
+shell_builtin_fn                shell_builtin_clear;
+shell_builtin_fn                shell_builtin_reboot;
+shell_builtin_fn                shell_builtin_shutdown;
+shell_builtin_fn                shell_builtin_halt;
+shell_builtin_fn                shell_builtin_echo;
+shell_builtin_fn                shell_builtin_gdt;
+shell_builtin_fn                shell_builtin_stack;
 
 #endif /* KERNEL_SHELL_H */

@@ -52,6 +52,7 @@ SOURCES_FILE_NAMES  := arch/i386/target_guard.c \
 					   kernel/shell/prompt.c \
 					   kernel/shell/color.c \
 					   kernel/shell/error.c \
+					   kernel/shell/builtin/builtins.c \
 					   kernel/shell/builtin/help.c \
 					   kernel/shell/builtin/reboot.c \
 					   kernel/shell/builtin/shutdown.c \
