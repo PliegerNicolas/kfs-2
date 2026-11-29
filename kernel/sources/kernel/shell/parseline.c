@@ -13,25 +13,20 @@
 
 /* * =============================== STATIC ================================ * */
 
-static bool is_whitespace(char c)
-{
-    return c == ' ' || (c >= '\t' && c <= '\r');
-}
-
 static char             *next_token(char **cursor)
 {
     char            *token_start;
     char            *token_end;
 
     token_start = *cursor;
-    while (is_whitespace(*token_start))
+    while (isspace(*token_start))
         token_start++;
     if (*token_start == '\0')
         return NULL;
 
     token_end = token_start;
 
-    while (*token_end != '\0' && !is_whitespace(*token_end))
+    while (*token_end != '\0' && !isspace(*token_end))
         token_end++;
     if (*token_end != '\0')
         *token_end++ = '\0';
