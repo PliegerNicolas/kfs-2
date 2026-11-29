@@ -15,12 +15,9 @@
 /* *************************************************************************** */
 
 /* Project headers */
-#include "arch/i386/control_registers.h"
-#include "arch/i386/lifecycle.h"
+#include "arch/i386/runtime.h"
 
 /* Freestanding headers */
-#include <stdbool.h>
-#include <stdint.h>
 
 /* *************************************************************************** */
 /* *                                  MODELS                                 * */

@@ -32,13 +32,9 @@ ARTEFACT_NAME       := $(NAME)
 #* SOURCES (.c, .s, ...) *#
 SOURCES_DIR_PATH    := sources
 SOURCES_FILE_NAMES  := arch/i386/target_guard.c \
-					   arch/i386/lifecycle/boot.s \
-					   arch/i386/lifecycle/multiboot.s \
-					   arch/i386/lifecycle/halt.c \
-					   arch/i386/lifecycle/reboot.c \
-					   arch/i386/control_registers/cr0.c \
-					   arch/i386/stack/stack.c \
-					   arch/i386/stack/stack.s \
+					   arch/i386/runtime/boot_kernel.s \
+					   arch/i386/runtime/cr0.c \
+					   arch/i386/runtime/halt_kernel.c \
 					   arch/i386/gdt/gdt.c \
 					   arch/i386/gdt/gdt_register.c \
 					   arch/i386/gdt/gdt_segment_descriptor.c \
@@ -54,7 +50,6 @@ SOURCES_FILE_NAMES  := arch/i386/target_guard.c \
 					   kernel/shell/error.c \
 					   kernel/shell/builtin/help.c \
 					   kernel/shell/builtin/reboot.c \
-					   kernel/shell/builtin/shutdown.c \
 					   kernel/shell/builtin/halt.c \
 					   kernel/shell/builtin/clear.c \
 					   kernel/shell/builtin/echo.c \
