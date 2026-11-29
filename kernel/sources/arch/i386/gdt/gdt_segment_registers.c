@@ -36,11 +36,8 @@
 
 /* * =============================== EXTERN ================================ * */
 
-void    gdtsr_load(void)
+void    gdtsr_write(void)
 {
-    // Macross are used to avoid compiler optimization.
-    // It could could remove necessary instructions or labels.
-
     SEG_REG_LOAD_CS(    SEG_SELECTOR(GDT_INDEX_KERNEL_CODE,  SEG_SEL_TI_GDT, SEG_SEL_RPL0));
     SEG_REG_LOAD("ds",  SEG_SELECTOR(GDT_INDEX_KERNEL_DATA,  SEG_SEL_TI_GDT, SEG_SEL_RPL0));
     SEG_REG_LOAD("es",  SEG_SELECTOR(GDT_INDEX_KERNEL_DATA,  SEG_SEL_TI_GDT, SEG_SEL_RPL0));
