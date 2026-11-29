@@ -44,7 +44,7 @@ void    kernel_init(void) __attribute__((noreturn));
 void    kernel_halt(void) __attribute__((noreturn));
 
 /* sources/arch/i386/lifecycle/reboot.c */
-// void    kernel_reboot(void) __attribute__((noreturn));
+void    kernel_reboot(void) __attribute__((noreturn));
 
 /* sources/arch/i386/lifecycle/shutdown.c */
 // void    kernel_shutdown (void) __attribute__((noreturn));
