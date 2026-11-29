@@ -55,7 +55,6 @@ SOURCES_FILE_NAMES  := arch/i386/target_guard.c \
 					   kernel/shell/builtin/builtins.c \
 					   kernel/shell/builtin/help.c \
 					   kernel/shell/builtin/reboot.c \
-					   kernel/shell/builtin/shutdown.c \
 					   kernel/shell/builtin/halt.c \
 					   kernel/shell/builtin/clear.c \
 					   kernel/shell/builtin/echo.c \
