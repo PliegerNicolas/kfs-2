@@ -4,6 +4,7 @@
 
 /* Project headers */
 #include "kernel/shell.h"
+#include "kfs.h"
 
 /* Freestanding headers */
 
@@ -18,5 +19,7 @@ void    shell_builtin_reboot(int argc, char **argv)
     (void)argc;
     (void)argv;
 
-    // TODO
+    shell_builtin_clear(1, (char *[]){ "clear", NULL });
+    printk("Rebooting Kernel...\n");
+    // kernel_reboot();
 }

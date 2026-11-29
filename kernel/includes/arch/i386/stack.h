@@ -1,5 +1,5 @@
-#ifndef ARCH_I386_RUNTIME_H
-# define ARCH_I386_RUNTIME_H
+#ifndef ARCH_I386_STACK_H
+# define ARCH_I386_STACK_H
 
 /* *************************************************************************** */
 /* *                              FEATURE MACROS                             * */
@@ -17,7 +17,6 @@
 
 /* Freestanding headers */
 # include <stdint.h>
-# include <stdbool.h>
 
 /* *************************************************************************** */
 /* *                              PROJECT MACROS                             * */
@@ -31,21 +30,24 @@
 
 /* * ========================== STRUCTS & UNIONS =========================== * */
 
+struct stack_view_s {
+    const uint32_t  bottom;
+    const uint32_t  top;
+    const uint32_t  esp;
+};
+
 /* *************************************************************************** */
 /* *                        GLOBAL VARIABLES (EXTERN)                        * */
 /* *************************************************************************** */
+
+extern uint8_t  stack_bottom[];
+extern uint8_t  stack_top[];
 
 /* *************************************************************************** */
 /* *                                PROTOTYPES                               * */
 /* *************************************************************************** */
 
-/* sources/arch/i386/runtime/boot.s */
-[[noreturn]] void   kernel_init(void);
+/* sources/arch/i386/stack/stack.c */
+struct stack_view_s stack_view(void);
 
-/* sources/arch/i386/runtime/halt_kernel.c */
-[[noreturn]] void   kernel_halt(void);
-
-/* sources/arch/i386/runtime/control_register.c */
-void                cr0_init(void);
-
-#endif /* ARCH_I386_RUNTIME_H */
+#endif /* ARCH_I386_STACK_H */

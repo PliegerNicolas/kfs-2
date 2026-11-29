@@ -14,7 +14,7 @@
 /* *************************************************************************** */
 
 /* Project headers */
-#include "arch/i386/runtime.h"
+#include "arch/i386/lifecycle.h"
 
 /* Freestanding headers */
 #include <stddef.h>

@@ -77,6 +77,7 @@ void                shell_run(void);
 shell_builtin_fn    shell_builtin_help;
 shell_builtin_fn    shell_builtin_clear;
 shell_builtin_fn    shell_builtin_reboot;
+shell_builtin_fn    shell_builtin_shutdown;
 shell_builtin_fn    shell_builtin_halt;
 shell_builtin_fn    shell_builtin_echo;
 shell_builtin_fn    shell_builtin_gdt;
