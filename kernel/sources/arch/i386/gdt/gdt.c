@@ -71,16 +71,12 @@ static const struct seg_desc_s  gdt_template[GDT_INDEX_COUNT] = {
 
 /* * =============================== STATIC ================================ * */
 
-static inline void  clear_interrupt_flag(void)
+static void clear_interrupt_flag(void)
 {
     __asm__ volatile ("cli");
 }
 
 /* * =============================== EXTERN ================================ * */
-
-// TODO: secure, explain or justify why nothing breaks when we change the GDT.
-// It matches GRUB's GDT behaviour so it magically matches but it is stated and ensured nowhere.
-// We cannot just skim over this concept.
 
 void    gdt_init(void)
 {
@@ -90,17 +86,10 @@ void    gdt_init(void)
     memcpy(gdt, gdt_template, sizeof(gdt_template));
     gdtr.base = (uint32_t)gdt;
     gdtr.limit = sizeof(gdt_template) - 1;
-    gdtr_write(&gdtr);
-    gdtsr_write();
+    gdtr_load(&gdtr);
+    gdtsr_load();
 }
 
-struct gdt_view_s   gdt_view(void)
-{
-    struct gdtr_s   gdtr;
-
-    gdtr_read(&gdtr);
-    return (struct gdt_view_s){
-        .entries = (const struct seg_desc_s *)gdtr.base,
-        .count = (gdtr.limit + 1) / sizeof(struct seg_desc_s),
-    };
-}
+// TODO: secure, explain or justify why nothing breaks when we change the GDT.
+// It matches GRUB's GDT behaviour so it magically matches but it is stated and ensured nowhere.
+// We cannot just skim over this concept.

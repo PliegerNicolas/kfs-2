@@ -16,7 +16,6 @@
 /* Project headers */
 
 /* Freestanding headers */
-# include <stddef.h>
 # include <stdint.h>
 
 /* *************************************************************************** */
@@ -31,15 +30,6 @@
 # define SEG_DESC_LIMIT(limit)              \
     .limit0 = (limit) & 0xFFFF,             \
     .limit1 = ((limit) >> 16) & 0xF
-
-# define SEG_DESC_GET_BASE(seg_desc)        \
-    ((uint32_t)(seg_desc)->base0            \
-    | ((uint32_t)(seg_desc)->base1 << 16)   \
-    | ((uint32_t)(seg_desc)->base2 << 24))
-
-# define SEG_DESC_GET_LIMIT(seg_desc)       \
-    ((uint32_t)(seg_desc)->limit0           \
-    | ((uint32_t)(seg_desc)->limit1 << 16))
 
 /* *************************************************************************** */
 /* *                                  MODELS                                 * */
@@ -120,20 +110,6 @@ struct seg_desc_s {
 } __attribute__((packed));      /* Packed: prevents the compiler from adding padding the CPU wouldn't expect. */
 _Static_assert(sizeof(struct seg_desc_s) == 8, "A Segment Descriptor must be 8 bytes.");
 
-/** @brief A read-only view of the GDT currently loaded in the GDTR. */
-struct gdt_view_s {
-    const struct seg_desc_s *const  entries;
-    const size_t                    count;
-};
-
-/** @brief A read-only, decoded view of one Segment Descriptor. */
-struct seg_desc_view_s {
-    const uint32_t  base;
-    const uint32_t  limit;
-    const uint8_t   attributes;
-    const uint8_t   flags;
-};
-
 /* *************************************************************************** */
 /* *                             GLOBAL VARIABLES                            * */
 /* *************************************************************************** */
@@ -146,17 +122,13 @@ extern struct seg_desc_s    gdt[];
 /* *************************************************************************** */
 
 /* sources/arch/i386/gdt/gdt.c */
-void                    gdt_init(void);
-struct gdt_view_s       gdt_view(void);
+void    gdt_init(void);
 
 /* sources/arch/i386/gdt/gdt_register.c */
-void                    gdtr_write(const struct gdtr_s *gdtr);
-void                    gdtr_read(struct gdtr_s *gdtr);
-
-/* sources/arch/i386/gdt/gdt_segment_descriptor.c */
-struct seg_desc_view_s  gdt_seg_desc_view(const struct gdt_view_s *gdtv, size_t index);
+void    gdtr_load(const struct gdtr_s *gdtr);
+void    gdtr_store(struct gdtr_s *gdtr);
 
 /* sources/arch/i386/gdt/gdt_segment_registers.c */
-void                    gdtsr_write(void);
+void    gdtsr_load(void);
 
 #endif /* ARCH_I386_GDT_H */
