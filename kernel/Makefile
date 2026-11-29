@@ -37,6 +37,7 @@ SOURCES_FILE_NAMES  := arch/i386/target_guard.c \
 					   arch/i386/runtime/halt_kernel.c \
 					   arch/i386/gdt/gdt.c \
 					   arch/i386/gdt/gdt_register.c \
+					   arch/i386/gdt/gdt_segment_descriptor.c \
 					   arch/i386/gdt/gdt_segment_registers.c \
 					   main.c \
 					   kernel/printk.c \
