@@ -21,7 +21,6 @@
 
 /* Freestanding headers */
 #include <stdarg.h>
-#include <stdbool.h>
 
 /* *************************************************************************** */
 /* *                              PROJECT MACROS                             * */
@@ -59,13 +58,6 @@ struct shell_builtin_s {
     shell_builtin_fn    *run;
 };
 
-struct shell_session_s {
-    char    line[SHELL_LINE_MAX];
-    size_t  line_length;
-    bool    initialized;
-    bool    prompted;
-};
-
 /* *************************************************************************** */
 /* *                        GLOBAL VARIABLES (EXTERN)                        * */
 /* *************************************************************************** */
@@ -76,8 +68,8 @@ struct shell_session_s {
 
 void                shell_colorize(enum shell_color_e color);
 void                shell_error(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
-void                shell_prompt(struct shell_session_s *session);
-bool                shell_readline(struct shell_session_s *session);
+void                shell_prompt(void);
+size_t              shell_readline(char *line, size_t max_size);
 int                 shell_parseline(char *line, char **tokens, int max_tokens);
 void                shell_exec(int argc, char **argv);
 void                shell_run(void);

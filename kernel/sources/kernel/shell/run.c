@@ -31,39 +31,31 @@ static void shell_print_banner(void)
     shell_colorize(SHELL_COLOR_TEXT);
 }
 
-static void shell_init(struct shell_session_s *session)
+static void shell_init(void)
 {
-    if (session->initialized)
-        return;
-
     shell_colorize(SHELL_COLOR_TEXT);
     tty_clear();
     shell_print_banner();
-    session->initialized = true;
 }
 
 /* * =============================== EXTERN ================================ * */
 
+#include "lib.h"
+
 void    shell_run(void)
 {
-    static struct shell_session_s   sessions[TTY_SCREEN_COUNT];
-    struct shell_session_s          *session;
+    static char             line[SHELL_LINE_MAX];
+    char                    *argv[SHELL_ARGS_MAX + 1];
+    int                     argc;
 
-    char                            *argv[SHELL_ARGS_MAX + 1];
-    int                             argc;
+    shell_init();
 
     while (42)
     {
-        session = &sessions[tty_get_screen()];
-        shell_init(session);
+        shell_prompt();
+        shell_readline(line, sizeof(line));
+        argc = shell_parseline(line, argv, SHELL_ARGS_MAX);
 
-        if (!session->prompted)
-            shell_prompt(session);
-        if (!shell_readline(session))
-            continue;
-        session->prompted = false;
-
-        argc = shell_parseline(session->line, argv, SHELL_ARGS_MAX);
         if (argc == -1)
             shell_error("too many arguments (max %d)\n", SHELL_ARGS_MAX);
         else
