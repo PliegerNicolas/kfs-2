@@ -14,13 +14,14 @@
 /* * =============================== STATIC ================================ * */
 
 static const struct shell_builtin_s shell_builtins[] = {
-    { "help",   NULL,   shell_builtin_help },
-    { "halt",   NULL,   shell_builtin_halt },
-    { "reboot", NULL,   shell_builtin_reboot },
-    { "clear",  NULL,   shell_builtin_clear },
-    { "echo",   NULL,   shell_builtin_echo },
-    { "gdt",    NULL,   shell_builtin_gdt },
-    { "stack",  NULL,   shell_builtin_stack },
+    { "help",       NULL,       shell_builtin_help },
+    { "shutdown",   NULL,       shell_builtin_shutdown },
+    { "reboot",     NULL,       shell_builtin_reboot },
+    { "halt",       NULL,       shell_builtin_halt },
+    { "clear",      NULL,       shell_builtin_clear },
+    { "echo",       NULL,       shell_builtin_echo },
+    { "gdt",        NULL,       shell_builtin_gdt },
+    { "stack",      NULL,       shell_builtin_stack },
 };
 
 /* *************************************************************************** */
