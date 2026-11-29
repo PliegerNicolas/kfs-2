@@ -15,7 +15,7 @@
 
 /* * =============================== EXTERN ================================ * */
 
-void    shell_prompt(void)
+void    shell_prompt(struct shell_session_s *session)
 {
     shell_colorize(SHELL_COLOR_PROMPT_NAME);
     printk("kfs");
@@ -24,4 +24,6 @@ void    shell_prompt(void)
     shell_colorize(SHELL_COLOR_PROMPT_ARROW);
     printk(" \xAF ");
     shell_colorize(SHELL_COLOR_TEXT);
+
+    session->prompted = true;
 }
