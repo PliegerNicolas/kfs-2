@@ -23,7 +23,9 @@
 /* *                              PROJECT MACROS                             * */
 /* *************************************************************************** */
 
-# define TTY_SCREEN_COUNT   4
+# define TTY_SCREEN_COUNT       4
+/* Lines kept above the live screen, per screen. */
+# define TTY_SCROLLBACK_LINES   200
 
 /* *************************************************************************** */
 /* *                                  MODELS                                 * */
@@ -52,6 +54,10 @@ enum vga_color  tty_get_bg(void);
 
 void            tty_switch_screen(size_t index);
 size_t          tty_get_screen(void);
+
+void            tty_scroll_back(size_t lines);
+void            tty_scroll_forward(size_t lines);
+void            tty_scroll_reset(void);
 
 void            tty_putchar(char c);
 void            tty_write(const char *data, size_t size);

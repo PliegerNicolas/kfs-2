@@ -60,6 +60,7 @@ SOURCES_FILE_NAMES  := arch/i386/target_guard.c \
 					   kernel/shell/builtin/echo.c \
 					   kernel/shell/builtin/gdt.c \
 					   kernel/shell/builtin/stack.c \
+					   qa/gdt/gdt_debug.c \
 					   drivers/video/vga.c \
 					   drivers/input/keyboard.c \
 					   drivers/tty/tty.c \
