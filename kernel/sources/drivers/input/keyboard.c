@@ -4,6 +4,7 @@
 
 /* Project headers */
 #include "drivers/input.h"
+#include "kernel/printk.h"
 #include "arch/i386/io.h"
 
 /* Freestanding headers */

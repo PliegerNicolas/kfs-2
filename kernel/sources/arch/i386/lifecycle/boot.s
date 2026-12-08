@@ -58,7 +58,7 @@ kernel_init:                                                        # void kerne
     push ebx                                                        # Save the Multiboot info address before any call (kernel_main's 2nd argument).
     push eax                                                        # Save the Multiboot magic before any call (kernel_main's 1st argument).
     call cr0_init                                                   # Assert and set CR0 (protected mode must be on before loading our GDT).
-    call gdt_init                                                   # Load our GDT: every segment is ours from here on.
+    # call gdt_init                                                 # Load our GDT: every segment is ours from here on.
     call kernel_main                                                # Hand control over to the C kernel.
     call kernel_halt                                                # If kernel_main ever returns, halt the CPU for good.
 DECLARE_AS_FUNCTION kernel_init

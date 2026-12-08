@@ -5,16 +5,9 @@
 /* Project headers */
 #include "kernel/shell.h"
 
-/* Freestanding headers */
-
 /* *************************************************************************** */
 /* *                                FUNCTIONS                                * */
 /* *************************************************************************** */
-
-/* * =============================== STATIC ================================ * */
-
-/* Lines moved by Page Up / Page Down: one screen, minus one line kept for context. */
-#define SCROLL_PAGE_LINES   (VGA_HEIGHT - 1)
 
 /**
  * @warning This is a busy loop. This spins the CPU at nearly 100%.
@@ -49,6 +42,12 @@ static bool is_page_up_key(const struct key_event *event)
 static bool is_page_down_key(const struct key_event *event)
 {
     return event->extended && event->scancode == KEY_SC_PAGE_DOWN;
+}
+
+/* F1/F2 hold the GDT dumps: they can be switched and scrolled, not typed in. */
+static bool is_read_only_screen(void)
+{
+    return tty_get_screen() < SCREEN_SHELL;
 }
 
 static bool is_ascii_printable(const struct key_event *event)
@@ -89,6 +88,8 @@ bool    shell_readline(struct shell_session_s *session)
             tty_scroll_back(SCROLL_PAGE_LINES);
         else if (is_page_down_key(&event))
             tty_scroll_forward(SCROLL_PAGE_LINES);
+        else if (is_read_only_screen())
+            continue;
         else if (is_newline(&event))
             break;
         else if (is_backspace(&event) && session->line_length > 0)

@@ -23,9 +23,19 @@
 /* *                              PROJECT MACROS                             * */
 /* *************************************************************************** */
 
+/* Number of screens available. */
 # define TTY_SCREEN_COUNT       4
+
 /* Lines kept above the live screen, per screen. */
 # define TTY_SCROLLBACK_LINES   200
+
+/* Lines moved by Page Up / Page Down: one screen, minus one line kept for context. */
+# define SCROLL_PAGE_LINES   (VGA_HEIGHT - 1)
+
+/* Role of each screen (F1..F4): two read-only GDT dumps, then the shells. */
+# define SCREEN_GRUB_GDT     0
+# define SCREEN_KFS_GDT      1
+# define SCREEN_SHELL        2   /* First shell screen: F3 and F4 are shells. */
 
 /* *************************************************************************** */
 /* *                                  MODELS                                 * */
