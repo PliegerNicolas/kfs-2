@@ -23,7 +23,19 @@
 /* *                              PROJECT MACROS                             * */
 /* *************************************************************************** */
 
-# define TTY_SCREEN_COUNT   4
+/* Number of screens available. */
+# define TTY_SCREEN_COUNT       4
+
+/* Lines kept above the live screen, per screen. */
+# define TTY_SCROLLBACK_LINES   200
+
+/* Lines moved by Page Up / Page Down: one screen, minus one line kept for context. */
+# define SCROLL_PAGE_LINES   (VGA_HEIGHT - 1)
+
+/* Role of each screen (F1..F4): two read-only GDT dumps, then the shells. */
+# define SCREEN_GRUB_GDT     0
+# define SCREEN_KFS_GDT      1
+# define SCREEN_SHELL        2   /* First shell screen: F3 and F4 are shells. */
 
 /* *************************************************************************** */
 /* *                                  MODELS                                 * */
@@ -52,6 +64,10 @@ enum vga_color  tty_get_bg(void);
 
 void            tty_switch_screen(size_t index);
 size_t          tty_get_screen(void);
+
+void            tty_scroll_back(size_t lines);
+void            tty_scroll_forward(size_t lines);
+void            tty_scroll_reset(void);
 
 void            tty_putchar(char c);
 void            tty_write(const char *data, size_t size);

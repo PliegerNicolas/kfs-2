@@ -55,6 +55,14 @@ void    shell_run(void)
     while (42)
     {
         session = &sessions[tty_get_screen()];
+
+        /* F1/F2: keep the GDT dumps, only wait for a switch or a scroll. */
+        if (tty_get_screen() < SCREEN_SHELL)
+        {
+            shell_readline(session);
+            continue;
+        }
+
         shell_init(session);
 
         if (!session->prompted)

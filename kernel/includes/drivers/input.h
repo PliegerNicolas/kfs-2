@@ -29,6 +29,12 @@
 # define KEY_SC_F3  0x3D
 # define KEY_SC_F4  0x3E
 
+/* Scancodes (set 1, extended: preceded by 0xE0) of the navigation keys. */
+# define KEY_SC_ARROW_UP    0x48
+# define KEY_SC_ARROW_DOWN  0x50
+# define KEY_SC_PAGE_UP     0x49
+# define KEY_SC_PAGE_DOWN   0x51
+
 /* *************************************************************************** */
 /* *                                  MODELS                                 * */
 /* *************************************************************************** */

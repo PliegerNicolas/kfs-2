@@ -5,13 +5,9 @@
 /* Project headers */
 #include "kernel/shell.h"
 
-/* Freestanding headers */
-
 /* *************************************************************************** */
 /* *                                FUNCTIONS                                * */
 /* *************************************************************************** */
-
-/* * =============================== STATIC ================================ * */
 
 /**
  * @warning This is a busy loop. This spins the CPU at nearly 100%.
@@ -26,6 +22,32 @@ static void await_key_press(struct key_event *event)
 static bool is_console_switch_key(const struct key_event *event)
 {
     return !event->extended && event->scancode >= KEY_SC_F1 && event->scancode <= KEY_SC_F4;
+}
+
+static bool is_arrow_up_key(const struct key_event *event)
+{
+    return event->extended && event->scancode == KEY_SC_ARROW_UP;
+}
+
+static bool is_arrow_down_key(const struct key_event *event)
+{
+    return event->extended && event->scancode == KEY_SC_ARROW_DOWN;
+}
+
+static bool is_page_up_key(const struct key_event *event)
+{
+    return event->extended && event->scancode == KEY_SC_PAGE_UP;
+}
+
+static bool is_page_down_key(const struct key_event *event)
+{
+    return event->extended && event->scancode == KEY_SC_PAGE_DOWN;
+}
+
+/* F1/F2 hold the GDT dumps: they can be switched and scrolled, not typed in. */
+static bool is_read_only_screen(void)
+{
+    return tty_get_screen() < SCREEN_SHELL;
 }
 
 static bool is_ascii_printable(const struct key_event *event)
@@ -58,6 +80,16 @@ bool    shell_readline(struct shell_session_s *session)
             tty_switch_screen(event.scancode - KEY_SC_F1);
             return false;
         }
+        else if (is_arrow_up_key(&event))
+            tty_scroll_back(1);
+        else if (is_arrow_down_key(&event))
+            tty_scroll_forward(1);
+        else if (is_page_up_key(&event))
+            tty_scroll_back(SCROLL_PAGE_LINES);
+        else if (is_page_down_key(&event))
+            tty_scroll_forward(SCROLL_PAGE_LINES);
+        else if (is_read_only_screen())
+            continue;
         else if (is_newline(&event))
             break;
         else if (is_backspace(&event) && session->line_length > 0)

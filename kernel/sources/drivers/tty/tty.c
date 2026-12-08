@@ -19,17 +19,33 @@
 #define TTY_CURSOR_END      15
 #define TTY_TAB_WIDTH       4
 
+/* Lines kept per screen: the VGA_HEIGHT live lines plus the scrollback. */
+#define TTY_RING_LINES      (VGA_HEIGHT + TTY_SCROLLBACK_LINES)
+
 /* *************************************************************************** */
 /* *                                  MODELS                                 * */
 /* *************************************************************************** */
 
 /* * ========================== STRUCTS & UNIONS =========================== * */
 
-/* Everything that belongs to one screen. */
+/**
+ * Everything that belongs to one screen.
+ *
+ * `lines` is a ring buffer: the live screen (what the shell writes to) is the
+ * VGA_HEIGHT lines starting at `top`, and the `history` lines just before it
+ * are the scrollback. When the live screen scrolls, `top` moves forward and the
+ * line that leaves the screen becomes the newest history line. Once the ring
+ * is full, the oldest history line is overwritten by the new bottom line.
+ *
+ * `view` is how many lines the display is scrolled back (0: live screen).
+ */
 struct tty_screen {
-    uint16_t    buffer[VGA_HEIGHT][VGA_WIDTH];  /* Copy of the screen in RAM. */
-    size_t      row;
-    size_t      column;
+    uint16_t    lines[TTY_RING_LINES][VGA_WIDTH];
+    size_t      top;        /* Ring index of the live screen's first line. */
+    size_t      history;    /* Scrollback lines available, at most TTY_SCROLLBACK_LINES. */
+    size_t      view;       /* Lines scrolled back, at most `history`. */
+    size_t      row;        /* Cursor row, on the live screen. */
+    size_t      column;     /* Cursor column. */
     uint8_t     color;
 };
 
@@ -54,42 +70,70 @@ static struct tty_screen    *g_tty = &g_screens[0];  /* The active screen. */
 
 /* * =============================== STATIC ================================ * */
 
-/* Synchronize the TTY buffer with the VGA display. */
-static void tty_put_cell(size_t x, size_t y, uint16_t cell)
+/* Get the line displayed at row y of the live screen, scrolled back by `back` lines. */
+static uint16_t *tty_line(size_t y, size_t back)
 {
-    g_tty->buffer[y][x] = cell;
-    vga_put_cell_at(x, y, cell);
+    return g_tty->lines[(g_tty->top + TTY_RING_LINES - back + y) % TTY_RING_LINES];
 }
 
-/* Redraw the entire TTY screen. */
+/* Write a cell of the live screen, and show it if the live screen is displayed. */
+static void tty_put_cell(size_t x, size_t y, uint16_t cell)
+{
+    tty_line(y, 0)[x] = cell;
+    if (g_tty->view == 0)
+        vga_put_cell_at(x, y, cell);
+}
+
+/* Redraw the entire TTY screen, as seen from the current view. */
 static void tty_redraw(void)
 {
     for (size_t y = 0; y < VGA_HEIGHT; y++) {
+        const uint16_t  *line = tty_line(y, g_tty->view);
+
         for (size_t x = 0; x < VGA_WIDTH; x++)
-            vga_put_cell_at(x, y, g_tty->buffer[y][x]);
+            vga_put_cell_at(x, y, line[x]);
     }
 }
 
-/* Update the position of the cursor on the screen. */
+/* Update the cursor: shown on the live screen, hidden while viewing the scrollback. */
 static void tty_update_cursor(void)
 {
+    if (g_tty->view != 0) {
+        vga_cursor_disable();
+        return;
+    }
+    vga_cursor_enable(TTY_CURSOR_START, TTY_CURSOR_END);
     vga_cursor_move(g_tty->column, g_tty->row);
 }
 
-/* Clear a line on the TTY screen. */
+/* Clear a line of the live screen. */
 static void tty_clear_line(size_t y)
 {
     const uint16_t  blank = vga_entry(' ', g_tty->color);
+    uint16_t        *line = tty_line(y, 0);
 
     for (size_t x = 0; x < VGA_WIDTH; x++)
-        g_tty->buffer[y][x] = blank;
+        line[x] = blank;
 }
 
-/* Scroll the TTY screen up by one line. */
+/* Reset a screen to an empty live screen with no scrollback. */
+static void tty_reset(void)
+{
+    g_tty->top = 0;
+    g_tty->history = 0;
+    g_tty->view = 0;
+    g_tty->row = 0;
+    g_tty->column = 0;
+    for (size_t y = 0; y < VGA_HEIGHT; y++)
+        tty_clear_line(y);
+}
+
+/* Scroll the live screen up by one line: its first line goes to the scrollback. */
 static void tty_scroll(void)
 {
-    memmove(g_tty->buffer[0], g_tty->buffer[1],
-        (VGA_HEIGHT - 1) * sizeof(g_tty->buffer[0]));
+    g_tty->top = (g_tty->top + 1) % TTY_RING_LINES;
+    if (g_tty->history < TTY_SCROLLBACK_LINES)
+        g_tty->history++;
     tty_clear_line(VGA_HEIGHT - 1);
     tty_redraw();
 }
@@ -102,6 +146,18 @@ static void tty_newline(void)
         g_tty->row++;
     else
         tty_scroll();
+}
+
+/* Set how many lines the display is scrolled back, clamped to the scrollback. */
+static void tty_set_view(size_t view)
+{
+    if (view > g_tty->history)
+        view = g_tty->history;
+    if (view == g_tty->view)
+        return;
+    g_tty->view = view;
+    tty_redraw();
+    tty_update_cursor();
 }
 
 /* Remove the character before the cursor. */
@@ -130,14 +186,10 @@ static void tty_put_printable(char c)
 /* Initialize the TTY subsystem. */
 void    tty_init(void)
 {
-    vga_cursor_enable(TTY_CURSOR_START, TTY_CURSOR_END);
     for (size_t i = 0; i < TTY_SCREEN_COUNT; i++) {
         g_tty = &g_screens[i];
         tty_set_color(TTY_DEFAULT_FG, TTY_DEFAULT_BG);
-        for (size_t y = 0; y < VGA_HEIGHT; y++)
-            tty_clear_line(y);
-        g_tty->row = 0;
-        g_tty->column = 0;
+        tty_reset();
     }
     g_active = 0;
     g_tty = &g_screens[0];
@@ -145,15 +197,30 @@ void    tty_init(void)
     tty_update_cursor();
 }
 
-/* Clear the entire TTY screen. */
+/* Clear the entire TTY screen, scrollback included. */
 void    tty_clear(void)
 {
-    for (size_t y = 0; y < VGA_HEIGHT; y++)
-        tty_clear_line(y);
+    tty_reset();
     tty_redraw();
-    g_tty->row = 0;
-    g_tty->column = 0;
     tty_update_cursor();
+}
+
+/* Scroll the display back (towards older lines) by up to `lines` lines. */
+void    tty_scroll_back(size_t lines)
+{
+    tty_set_view(g_tty->view + lines);
+}
+
+/* Scroll the display forward (towards the live screen) by up to `lines` lines. */
+void    tty_scroll_forward(size_t lines)
+{
+    tty_set_view(g_tty->view > lines ? g_tty->view - lines : 0);
+}
+
+/* Return the display to the live screen. */
+void    tty_scroll_reset(void)
+{
+    tty_set_view(0);
 }
 
 /* Switch the active TTY screen. */
@@ -206,6 +273,7 @@ enum vga_color  tty_get_bg(void)
 /* Put a character on the TTY screen. */
 void    tty_putchar(char c)
 {
+    tty_scroll_reset();
     if (c == '\n')
         tty_newline();
     else if (c == '\b')

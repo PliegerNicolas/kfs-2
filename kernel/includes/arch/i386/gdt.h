@@ -165,4 +165,7 @@ struct seg_desc_view_s  gdt_seg_desc_view(const struct gdt_view_s *gdtv, size_t 
 /* sources/arch/i386/gdt/gdt_segment_registers.c */
 void                    gdtsr_write(void);
 
+/* sources/qa/gdt/gdt_debug.c */
+void                    gdt_debug_dump(const char *label);
+
 #endif /* ARCH_I386_GDT_H */
