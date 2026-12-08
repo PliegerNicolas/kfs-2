@@ -23,6 +23,13 @@
 /* *                              PROJECT MACROS                             * */
 /* *************************************************************************** */
 
+/* GDT: flat contract */
+
+# define GDT_FLAT_BASE (0x00000000)
+# define GDT_FLAT_LIMIT (0xFFFFF)
+
+
+/* GDT SEGMENT: parsing macros */
 # define SEG_DESC_BASE(base)                \
     .base0  = (base) & 0xFFFF,              \
     .base1  = ((base) >> 16) & 0xFF,        \
@@ -81,6 +88,8 @@ enum seg_desc_flag_e {
     SEG_FLAG_L      = 1u << 1,  /* Long mode: marks as a 64-bit code segment (only considered in long mode). */
     SEG_FLAG_DB     = 1u << 2,  /* Default/Big: marks as a 32-bit segment instead of a 16-bit one. Raises an exception if set along with L in long mode. */
     SEG_FLAG_G      = 1u << 3,  /* Granularity: marks the limit unit as 4 KiB pages instead of bytes. */
+
+    SEG_FLAG_FLAT   = SEG_FLAG_G | SEG_FLAG_DB, /* Default for the GDT flat model. */
 };
 
 
