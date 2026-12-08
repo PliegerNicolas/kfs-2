@@ -3,7 +3,6 @@
 /* *************************************************************************** */
 
 /* Project headers */
-#include "arch/i386/gdt.h"
 #include "drivers/tty.h"
 #include "kernel/shell.h"
 
@@ -19,7 +18,6 @@
 
 void    kernel_main(void)
 {
-    gdt_init();
     tty_init();
     shell_run();
 }

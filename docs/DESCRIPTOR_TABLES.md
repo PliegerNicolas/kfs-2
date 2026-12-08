@@ -66,7 +66,7 @@ The CPU derives the used **Segment Register** from the instruction's machine cod
 
 The GDT is a feature of x86 **protected mode**. Its intent is to hold the system-wide shared [Segment Descriptors](#what-is-a-segment-descriptor-).
 
-GRUB switches the CPU to protected mode *(as verified by [cr0.s](../kernel/sources/arch/i386/runtime/cr0.s))* before jumping to our kernel. It provides permissive usable [Segment Registers](#what-are-segment-registers-) but `GDTR` may be invalid. This implies the kernel must set up its own GDT before reloading any [Segment Register](#what-are-segment-registers-).
+A Multiboot (V1) bootloader switches the CPU to protected mode *(as verified by [cr0.c](../kernel/sources/arch/i386/control_registers/cr0.c))* before jumping to our kernel. It provides permissive usable [Segment Registers](#what-are-segment-registers-) but `GDTR` may be invalid. This implies the kernel must set up its own GDT before reloading any [Segment Register](#what-are-segment-registers-).
 
 Its first entry must be the **null descriptor**: it is filled with zeroes. The CPU never reads it. Its intent is to indicate *missing segments*. Accessing memory through it raises a fault.
 
@@ -103,7 +103,7 @@ A far `jmp` was originally meant to reach code in another segment, which require
 ljmp    SELECTOR:OFFSET   # Load SELECTOR into CS and OFFSET into EIP.
                           # OFFSET must be defined relative to the base of the segment SELECTOR points to.
 
-                          # Per the Multiboot spec, GRUB's code segment has a base of 0.
+                          # Per the Multiboot spec, the bootloader's code segment has a base of 0.
                           # If SELECTOR's segment base is 0 too, labels keep the same offset
                           # and can be used transparently.
                           # If not, the offset must be computed as label - base.

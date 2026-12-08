@@ -28,7 +28,6 @@
 # define GDT_FLAT_BASE (0x00000000)
 # define GDT_FLAT_LIMIT (0xFFFFF)
 
-
 /* GDT SEGMENT: parsing macros */
 # define SEG_DESC_BASE(base)                \
     .base0  = (base) & 0xFFFF,              \
@@ -91,8 +90,6 @@ enum seg_desc_flag_e {
 
     SEG_FLAG_FLAT   = SEG_FLAG_G | SEG_FLAG_DB, /* Default for the GDT flat model. */
 };
-
-
 
 /** @brief Segment Selector's Table Indicator (bit 2). */
 enum seg_sel_ti_e {
