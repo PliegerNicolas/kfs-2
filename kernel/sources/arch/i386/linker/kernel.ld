@@ -9,10 +9,11 @@
  * - https://wiki.osdev.org/Memory_Map_(x86)
  *
  * Good To Know:
- * - Our kernel does not provide paging -yet-: it must run at the physical address it is linked at.
+ * - Our kernel does not provide paging -yet-: it must run at the physical address it is linked at (enforced by ASSERTIONS).
  * - The first MiB of memory is the CPU's real-mode address space (cf. https://wiki.osdev.org/Real_Mode).
  *   Firmware and hardware use parts of it, and firmware may reserve additional space.
  *   Our kernel must never overwrite them.
+ * - MultibootV1 only guarantees where the kernel's image is loaded.
 */
 
 /* *************************************************************************** */
@@ -58,28 +59,19 @@ PROVIDE(_bios_expansions_end    = 0xF0000);
 PROVIDE(_bios_rom_start         = 0xF0000);
 PROVIDE(_bios_rom_end           = 0x100000);
 
-/* * =========================== GRUB RECLAIMABLE ========================== * */
-
-/* Used while booting only: free once GRUB has handed over control. */
-
-/* Boot sector: where the BIOS loads GRUB's first stage. */
-PROVIDE(_boot_sector_start      = 0x07C00);
-PROVIDE(_boot_sector_end        = 0x07E00);
-
 /* * ============================ KERNEL USABLE ============================ * */
 
 /* Free conventional memory, and what the kernel places there. */
 
-/* Conventional memory: guaranteed free. */
-PROVIDE(_low_free0_start        = 0x00500);
-PROVIDE(_low_free0_end          = 0x07C00);
+/*
+ * Conventional memory: usable once the bootloader has handed over control.
+ * It may contain the bootloader's boot sector and data (multiboot info, memory map, ...): unused by our kernel, so overwritable.
+*/
+PROVIDE(_low_free_start         = 0x00500);
+PROVIDE(_low_free_end           = 0x80000);
 
-/* Global Descriptor Table: placed in the first free conventional memory region. */
+/* Fixed address for our Global Descriptor Table. */
 gdt = 0x800;
-
-/* Conventional memory: free, as long as GRUB's multiboot info is not stored here. */
-PROVIDE(_low_free1_start        = 0x07E00);
-PROVIDE(_low_free1_end          = 0x80000);
 
 /* *************************************************************************** */
 /* *                                 SECTIONS                                * */
@@ -125,4 +117,24 @@ SECTIONS
     }
 
     PROVIDE(_image_end = .);
+
+    /* Never loaded: compiler metadata and unwind tables the kernel does not use. */
+    /DISCARD/ : {
+        *(.comment)
+        *(.note .note.*)
+        *(.eh_frame .eh_frame_hdr)
+    }
 }
+
+/* *************************************************************************** */
+/* *                                ASSERTIONS                               * */
+/* *************************************************************************** */
+
+/* No paging: every section must be loaded at the address it is linked at (VMA == LMA). */
+ASSERT(ADDR(.text)   == LOADADDR(.text),   ".text must be loaded at the address it is linked at (no paging).")
+ASSERT(ADDR(.rodata) == LOADADDR(.rodata), ".rodata must be loaded at the address it is linked at (no paging).")
+ASSERT(ADDR(.data)   == LOADADDR(.data),   ".data must be loaded at the address it is linked at (no paging).")
+ASSERT(ADDR(.bss)    == LOADADDR(.bss),    ".bss must be loaded at the address it is linked at (no paging).")
+
+/* The GDT, at its maximum size (64 KiB), must lie in free conventional memory. */
+ASSERT(gdt >= _low_free_start && gdt + 0x10000 <= _low_free_end, "gdt must lie in free conventional memory (outside BIOS reserved areas).")

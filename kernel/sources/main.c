@@ -3,8 +3,6 @@
 /* *************************************************************************** */
 
 /* Project headers */
-#include "arch/i386/gdt.h"
-#include "drivers/input.h"
 #include "drivers/tty.h"
 #include "kernel/shell.h"
 

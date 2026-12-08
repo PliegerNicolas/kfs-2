@@ -1,6 +1,6 @@
 # Role:
 #   Our Kernel's boot protocol header:
-#   - Lets GRUB recognize the kernel binary as Multiboot (V1) compliant.
+#   - Lets a Multiboot (V1) bootloader recognize the kernel binary as compliant.
 #   - Must lie within the image's first 8 KiB (placed first by ../linker/kernel.ld).
 #
 # Documentation:
@@ -25,7 +25,7 @@
 ###############################################################################
 
 # Multiboot header: searched for in the first 8 KiB of the kernel file.
-.section .multiboot, "a"                                        # Make the .multiboot section allocatable ("a").
+.section .multiboot, "a"                                            # Make the .multiboot section allocatable ("a").
 
     .balign MULTIBOOT_V1_HEADER_ALIGN, 0                            # Pad with zero bytes up to the spec's required alignment.
 multiboot_header:
