@@ -9,6 +9,30 @@
 /* Freestanding headers */
 
 /* *************************************************************************** */
+/* *                                ASSERTIONS                               * */
+/* *************************************************************************** */
+
+_Static_assert(
+    GDT_FLAT_BASE == 0,
+    "GDT_FLAT_BASE must be 0 to match the Multiboot segments' base."
+);
+
+_Static_assert(
+    GDT_FLAT_LIMIT == 0xFFFFF,
+    "GDT_FLAT_LIMIT must be 0xFFFFF (4 GiB with G=1) to match the Multiboot segments' limit."
+);
+
+_Static_assert(
+    SEG_FLAG_FLAT & SEG_FLAG_G,
+    "SEG_FLAG_FLAT must set G so GDT_FLAT_LIMIT spans 4 GiB, matching the Multiboot segments' limit."
+);
+
+_Static_assert(
+    SEG_FLAG_FLAT & SEG_FLAG_DB,
+    "SEG_FLAG_FLAT must set DB to match the Multiboot segments' 32-bit size."
+);
+
+/* *************************************************************************** */
 /* *                             GLOBAL VARIABLES                            * */
 /* *************************************************************************** */
 
@@ -16,7 +40,7 @@
 
 /**
  * @note Protected Mode + Flat Model: The base is systematically 0x0.
- * GRUB's multiboot uses a Protected Mode + Flat Model also.
+ * Multiboot (V1) hands over a Protected Mode + Flat Model also.
  * 
  * @note https://wiki.osdev.org/GDT_Tutorial
 */
@@ -28,40 +52,40 @@ static const struct seg_desc_s  gdt_template[GDT_INDEX_COUNT] = {
         .flags      = 0,
     },
     [GDT_INDEX_KERNEL_CODE] = {
-        SEG_DESC_BASE(0x00000000),
-        SEG_DESC_LIMIT(0xFFFFF),
+        SEG_DESC_BASE(GDT_FLAT_BASE),
+        SEG_DESC_LIMIT(GDT_FLAT_LIMIT),
         .attributes = SEG_ATTR_P | SEG_ATTR_DPL0 | SEG_ATTR_S | SEG_ATTR_E | SEG_ATTR_RW,
-        .flags      = SEG_FLAG_G | SEG_FLAG_DB,
+        .flags      = SEG_FLAG_FLAT,
     },
     [GDT_INDEX_KERNEL_DATA] = {
-        SEG_DESC_BASE(0x00000000),
-        SEG_DESC_LIMIT(0xFFFFF),
+        SEG_DESC_BASE(GDT_FLAT_BASE),
+        SEG_DESC_LIMIT(GDT_FLAT_LIMIT),
         .attributes = SEG_ATTR_P | SEG_ATTR_DPL0 | SEG_ATTR_S | SEG_ATTR_RW,
-        .flags      = SEG_FLAG_G | SEG_FLAG_DB,
+        .flags      = SEG_FLAG_FLAT,
     },
     [GDT_INDEX_KERNEL_STACK] = {
-        SEG_DESC_BASE(0x00000000),
-        SEG_DESC_LIMIT(0xFFFFF),
+        SEG_DESC_BASE(GDT_FLAT_BASE),
+        SEG_DESC_LIMIT(GDT_FLAT_LIMIT),
         .attributes = SEG_ATTR_P | SEG_ATTR_DPL0 | SEG_ATTR_S | SEG_ATTR_RW,
-        .flags      = SEG_FLAG_G | SEG_FLAG_DB,
+        .flags      = SEG_FLAG_FLAT,
     },
     [GDT_INDEX_USER_CODE] = {
-        SEG_DESC_BASE(0x00000000),
-        SEG_DESC_LIMIT(0xFFFFF),
+        SEG_DESC_BASE(GDT_FLAT_BASE),
+        SEG_DESC_LIMIT(GDT_FLAT_LIMIT),
         .attributes = SEG_ATTR_P | SEG_ATTR_DPL3 | SEG_ATTR_S | SEG_ATTR_E | SEG_ATTR_RW,
-        .flags      = SEG_FLAG_G | SEG_FLAG_DB,
+        .flags      = SEG_FLAG_FLAT,
     },
     [GDT_INDEX_USER_DATA] = {
-        SEG_DESC_BASE(0x00000000),
-        SEG_DESC_LIMIT(0xFFFFF),
+        SEG_DESC_BASE(GDT_FLAT_BASE),
+        SEG_DESC_LIMIT(GDT_FLAT_LIMIT),
         .attributes = SEG_ATTR_P | SEG_ATTR_DPL3 | SEG_ATTR_S | SEG_ATTR_RW,
-        .flags      = SEG_FLAG_G | SEG_FLAG_DB,
+        .flags      = SEG_FLAG_FLAT,
     },
     [GDT_INDEX_USER_STACK] = {
-        SEG_DESC_BASE(0x00000000),
-        SEG_DESC_LIMIT(0xFFFFF),
+        SEG_DESC_BASE(GDT_FLAT_BASE),
+        SEG_DESC_LIMIT(GDT_FLAT_LIMIT),
         .attributes = SEG_ATTR_P | SEG_ATTR_DPL3 | SEG_ATTR_S | SEG_ATTR_RW,
-        .flags      = SEG_FLAG_G | SEG_FLAG_DB,
+        .flags      = SEG_FLAG_FLAT,
     },
 };
 
@@ -78,10 +102,10 @@ static inline void  clear_interrupt_flag(void)
 
 /* * =============================== EXTERN ================================ * */
 
-// TODO: secure, explain or justify why nothing breaks when we change the GDT.
-// It matches GRUB's GDT behaviour so it magically matches but it is stated and ensured nowhere.
-// We cannot just skim over this concept.
-
+/**
+ * @brief Loads our flat GDT at 0x800.
+ * The GDT switch is transparent since our segments share Multiboot's base (0x0).
+*/
 void    gdt_init(void)
 {
     struct gdtr_s   gdtr;
